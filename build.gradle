@@ -1,0 +1,42 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.3'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.ohgiraffers'
+version = '0.0.1-SNAPSHOT'
+description = 'test'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'com.microsoft.playwright:playwright:1.41.0'
+
+    // 유닛 테스트를 위한 JUnit 5 (권장)
+    testImplementation platform('org.junit:junit-bom:5.10.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+
+    // Codegen 실행을 위한 커스텀 태스크
+    tasks.register("playwrightCodegen", JavaExec) {
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'com.microsoft.playwright.CLI'
+        args = ['codegen', 'https://www.saucedemo.com/']
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
